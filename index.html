@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fas fa-wallet me-2"></i>
+                <span>Finance Tracker</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard">
+                            <i class="fas fa-chart-pie me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#transactions">
+                            <i class="fas fa-exchange-alt me-1"></i>Transactions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#goals">
+                            <i class="fas fa-bullseye me-1"></i>Goals
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-4 py-4">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line me-2 text-primary"></i>
+                    Financial Overview
+                </h2>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="tracker.refreshData()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="tracker.exportTransactions()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card card border-0 h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stats-icon bg-success">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="stats-content ms-3">
+                                <div class="stats-title">Total Income</div>
+                                <div class="stats-value text-success" id="total-income">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card card border-0 h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stats-icon bg-danger">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="stats-content ms-3">
+                                <div class="stats-title">Total Expenses</div>
+                                <div class="stats-value text-danger" id="total-expenses">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card card border-0 h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stats-icon" id="balance-icon">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                            <div class="stats-content ms-3">
+                                <div class="stats-title">Net Balance</div>
+                                <div class="stats-value" id="net-balance">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card card border-0 h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="stats-icon bg-warning">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                            <div class="stats-content ms-3">
+                                <div class="stats-title">Savings Rate</div>
+                                <div class="stats-value text-warning" id="savings-rate">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row">
+                <!-- Expense Categories Chart -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 h-100">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-pie me-2 text-primary"></i>
+                                Expense Categories
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="expense-chart-container">
+                                <div id="expense-chart-placeholder" class="chart-placeholder">
+                                    <div class="placeholder-content">
+                                        <i class="fas fa-chart-pie placeholder-icon"></i>
+                                        <h5>No Expense Data Available</h5>
+                                        <p class="text-muted">Add some expense transactions to see the breakdown</p>
+                                    </div>
+                                </div>
+                                <canvas id="expense-chart" style="display: none;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Trends Chart -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 h-100">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-line me-2 text-primary"></i>
+                                Monthly Trends
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="trend-chart-container">
+                                <div id="trend-chart-placeholder" class="chart-placeholder">
+                                    <div class="placeholder-content">
+                                        <i class="fas fa-chart-line placeholder-icon"></i>
+                                        <h5>No Trend Data Available</h5>
+                                        <p class="text-muted">Add transactions over multiple months to see trends</p>
+                                    </div>
+                                </div>
+                                <canvas id="trend-chart" style="display: none;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transaction Entry Form -->
+        <section id="transactions" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <i class="fas fa-plus-circle me-2 text-primary"></i>
+                    Add Transaction
+                </h2>
+            </div>
+
+            <div class="card border-0 mb-4">
+                <div class="card-body">
+                    <form id="transaction-form">
+                        <div class="row">
+                            <div class="col-lg-2 col-md-4 mb-3">
+                                <label for="type" class="form-label">
+                                    <i class="fas fa-tag me-1"></i>&nbsp;Type
+                                </label>
+                                <select class="form-select" id="type" required>
+                                    <option value="income">
+                                        <i class="fas fa-plus"></i> Income
+                                    </option>
+                                    <option value="expense" selected>
+                                        <i class="fas fa-minus"></i> Expense
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-4 mb-3">
+                                <label for="amount" class="form-label">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>&nbsp;Amount
+                                </label>
+                                <input type="number" class="form-control" id="amount" step="0.01" placeholder="0.00"
+                                    required>
+                            </div>
+
+                            <div class="col-lg-3 col-md-4 mb-3">
+                                <label for="category" class="form-label">
+                                    <i class="fas fa-list me-1"></i>&nbsp;Category
+                                </label>
+                                <select class="form-select" id="category" required>
+                                    <!-- Options populated by JavaScript -->
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6 mb-3">
+                                <label for="date" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>&nbsp;Date
+                                </label>
+                                <input type="date" class="form-control" id="date" required>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="fas fa-comment me-1"></i>&nbsp;Description
+                                </label>
+                                <input type="text" class="form-control" id="description"
+                                    placeholder="Optional description">
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-plus me-2"></i>Add Transaction
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="card border-0">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2 text-primary"></i>
+                        Recent Transactions
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="tracker.showAllTransactions()">
+                            <i class="fas fa-eye me-1"></i>View All
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="transactions-container">
+                        <div id="transactions-placeholder" class="data-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fas fa-receipt placeholder-icon"></i>
+                                <h5>No Transactions Available</h5>
+                                <p class="text-muted">Start by adding your first transaction above</p>
+                                <button class="btn btn-primary" onclick="document.getElementById('amount').focus()">
+                                    <i class="fas fa-plus me-1"></i>Add First Transaction
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive" id="transactions-table" style="display: none;">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th><i class="fas fa-calendar me-1"></i>Date</th>
+                                        <th><i class="fas fa-tag me-1"></i>Type</th>
+                                        <th><i class="fas fa-list me-1"></i>Category</th>
+                                        <th><i class="fas fa-dollar-sign me-1"></i>Amount</th>
+                                        <th><i class="fas fa-comment me-1"></i>Description</th>
+                                        <th><i class="fas fa-cog me-1"></i>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-list">
+                                    <!-- Transactions populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Savings Goals -->
+        <section id="goals">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">
+                    <i class="fas fa-bullseye me-2 text-primary"></i>
+                    Savings Goals
+                </h2>
+            </div>
+
+            <div class="card border-0 mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="card-title mb-0">Create New Goal</h5>
+                </div>
+                <div class="card-body">
+                    <form id="goal-form">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="goal-name" class="form-label">
+                                    <i class="fas fa-flag me-1"></i>Goal Name
+                                </label>
+                                <input type="text" class="form-control" id="goal-name"
+                                    placeholder="e.g., Emergency Fund" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="target-amount" class="form-label">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>Target Amount
+                                </label>
+                                <input type="number" class="form-control" id="target-amount" step="0.01"
+                                    placeholder="0.00" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="target-date" class="form-label">
+                                    <i class="fas fa-calendar-alt me-1"></i>Target Date
+                                </label>
+                                <input type="date" class="form-control" id="target-date" required>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="fas fa-plus me-2"></i>Create Goal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list-ul me-2"></i>Your Goals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="goals-container">
+                        <div id="goals-placeholder" class="data-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fas fa-bullseye placeholder-icon"></i>
+                                <h5>No Savings Goals Available</h5>
+                                <p class="text-muted">Create your first savings goal to start tracking progress</p>
+                                <button class="btn btn-success" onclick="document.getElementById('goal-name').focus()">
+                                    <i class="fas fa-plus me-1"></i>Create First Goal
+                                </button>
+                            </div>
+                        </div>
+                        <div id="goals-list">
+                            <!-- Goals populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <!-- Toasts will be added here dynamically -->
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
